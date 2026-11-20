@@ -366,10 +366,10 @@ class BodyStructure
             }
         }
 
-        if (0 === strlen($sResult)) {
+        if (null === $sResult || '' === $sResult) {
             $aParts = $this->SearchAttachmentsParts();
             foreach ($aParts as $oPart) {
-                if (0 === \strlen($sResult)) {
+                if (null === $sResult || '' === $sResult) {
                     $sResult = $oPart ? $oPart->Charset() : '';
                 } else {
                     break;
