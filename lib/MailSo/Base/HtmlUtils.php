@@ -17,7 +17,6 @@ namespace MailSo\Base;
  */
 class HtmlUtils
 {
-    public static $KOS = '@@_KOS_@@';
     public static $aContentLocationUrls = [];
     public static $fAdditionalExternalFilter = null;
     public static $bDoNotReplaceExternalUrl = false;
@@ -322,10 +321,8 @@ class HtmlUtils
                                     $oSubItem = $oBodyChildNodes->item($iIndex);
                                     if ($oSubItem instanceof \DOMElement) {
                                         if ('a' === \strtolower($oSubItem->tagName)) {
-                                            $oLink = self::$oDom->createElement(
-                                                'a',
-                                                \str_replace(':', \MailSo\Base\HtmlUtils::$KOS, \htmlspecialchars($oSubItem->nodeValue))
-                                            );
+                                            $oLink = self::$oDom->createElement('a');
+                                            $oLink->appendChild(self::$oDom->createTextNode($oSubItem->nodeValue));
 
                                             $sHref = $oSubItem->getAttribute('href');
                                             if ($sHref) {
@@ -457,6 +454,13 @@ class HtmlUtils
 
         if ($oDom) {
             self::$oDom = $oDom;
+            // Remove complete subtrees before serialization changes their parsing context.
+            foreach (['noscript', 'xmp', 'noembed', 'noframes', 'textarea', 'plaintext'] as $sTag) {
+                $oNodes = $oDom->getElementsByTagName($sTag);
+                while ($oNode = $oNodes->item(0)) {
+                    $oNode->parentNode->removeChild($oNode);
+                }
+            }
             self::$maxNestingLevel = (int) @ini_get('xdebug.max_nesting_level');
             self::ClearComments($oDom);
             self::processNode($oDom, 0);
@@ -503,7 +507,6 @@ class HtmlUtils
             $sResult = '<div data-x-div-type="html" '.$sHtmlAttrs.'>'.$sResult.'</div>';
         }
 
-        $sResult = \str_replace(\MailSo\Base\HtmlUtils::$KOS, ':', $sResult);
         $aFoundCIDs = self::$aFoundCIDs;
         $bHasExternals = self::$bHasExternals;
         $aFoundedContentLocationUrls = self::$aFoundedContentLocationUrls;

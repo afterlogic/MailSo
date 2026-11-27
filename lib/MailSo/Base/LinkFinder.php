@@ -140,10 +140,13 @@ class LinkFinder
                 $sLink = 'http://'.\ltrim($sLink);
             }
 
-            return '<a '.($bAddTargetBlank ? 'target="_blank" ' : '').'href="'.$sLink.'" class="external">'.$sNameLink.'</a>';
+            $sHref = \htmlspecialchars($sLink, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $sLabel = \htmlspecialchars($sNameLink, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            return '<a '.($bAddTargetBlank ? 'target="_blank" ' : '').'href="'.$sHref.'" class="external">'.$sLabel.'</a>';
         };
 
         $this->fMailWrapper = function ($sEmail) use ($bAddTargetBlank) {
+            $sEmail = \htmlspecialchars($sEmail, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             return '<a '.($bAddTargetBlank ? 'target="_blank" ' : '').'href="mailto:'.$sEmail.'" class="external">'.$sEmail.'</a>';
         };
 
