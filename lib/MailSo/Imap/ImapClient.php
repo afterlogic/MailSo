@@ -2322,6 +2322,10 @@ class ImapClient extends \MailSo\Net\NetClient
      */
     public function EscapeString($sStringForEscape)
     {
+        if (\strcspn($sStringForEscape, "\r\n\0") !== \strlen($sStringForEscape)) {
+            throw new \MailSo\Base\Exceptions\InvalidArgumentException('Invalid character in IMAP quoted string');
+        }
+
         return '"'.\str_replace(array('\\', '"'), array('\\\\', '\\"'), $sStringForEscape).'"';
     }
 
