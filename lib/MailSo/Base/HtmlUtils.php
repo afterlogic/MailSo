@@ -652,10 +652,26 @@ class HtmlUtils
             '<body>'.\trim($sResult).'</body></html>';
     }
 
-    public static function ExtractBodyContent($sHtml) {
-        $aMatches = array();
+    public static function ExtractBodyContent($sHtml)
+    {
+        // A body tag inside quoted markup does not wrap the entire message.
+        $sDocument = <<<'REGEX'
+~
+\A (?:\xEF\xBB\xBF)? (?&space)
+(?: <\?xml\s[^>]*\?> (?&space) )?
+(?: <!doctype\s[^>]*> (?&space) )?
+(?: <html\b(?&attrs)> (?&space) )?
+(?: <head\b(?&attrs)> (?>.*?</head\s*>) (?&space) )?
+<body\b(?&attrs)> (.*?) </body\s*>
+(?&space) (?: </html\s*> (?&space) )? \z
+(?(DEFINE)
+    (?<space> \s* (?: <!--(?>.*?-->) \s* )* )
+    (?<attrs> (?: \s+ (?: "[^"]*" | '[^']*' | [^"'<>] )* )? )
+)
+~isx
+REGEX;
 
-        if (preg_match('/<body[^>]*>(.*?)<\/body>/ims', $sHtml, $aMatches)) {
+        if (preg_match($sDocument, $sHtml, $aMatches)) {
             return trim($aMatches[1]);
         }
 

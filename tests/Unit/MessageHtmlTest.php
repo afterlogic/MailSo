@@ -5,6 +5,33 @@ use PHPUnit\Framework\TestCase;
 
 class MessageHtmlTest extends TestCase
 {
+    public function testQuotedBodyDoesNotDiscardTheReply(): void
+    {
+        $html = '<p>Reply text</p><blockquote><html><head><title>Quoted message</title></head>'
+            . '<body><p>Quoted text</p></body></html></blockquote><p>Trailing text</p>';
+
+        $body = HtmlUtils::ExtractBodyContent($html);
+        $dom = HtmlUtils::GetDomFromText(HtmlUtils::ClearHtmlSimple($body));
+        $paragraphs = $dom->getElementsByTagName('p');
+
+        $this->assertSame($html, $body);
+        $this->assertSame(3, $paragraphs->length);
+        $this->assertSame('Reply text', $paragraphs->item(0)->textContent);
+        $this->assertSame('Quoted text', $paragraphs->item(1)->textContent);
+        $this->assertSame('Trailing text', $paragraphs->item(2)->textContent);
+    }
+
+    public function testExtractsOnlyTheOuterDocumentBody(): void
+    {
+        $body = '<p>Reply text</p><blockquote><body>Quoted text</body></blockquote><p>Trailing text</p>';
+        $html = '<!DOCTYPE html><!-- Example <body>ignored</body> --><HTML lang="en">'
+            . '<HEAD><title>Subject</title></HEAD><BODY data-example="1 > 0">'
+            . $body . '</BODY></HTML>';
+
+        $this->assertSame($body, HtmlUtils::ExtractBodyContent($html));
+        $this->assertSame('<p>Reply text</p>', HtmlUtils::ExtractBodyContent('<body><p>Reply text</p></body>'));
+    }
+
     public function testPlainTextLinkKeepsQuotesAndAmpersandsAsData(): void
     {
         $url = 'https://example.test/search?q="hello"&page=2';
